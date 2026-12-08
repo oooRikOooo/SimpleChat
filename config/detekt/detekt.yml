@@ -1,0 +1,16 @@
+# Layered on top of the detekt defaults (buildUponDefaultConfig = true); only deviations are listed.
+
+naming:
+  FunctionNaming:
+    # Composable functions are named like classes (PascalCase) by Compose convention.
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+
+complexity:
+  LongParameterList:
+    # Composables take many parameters that all have defaults (modifier, callbacks, ...).
+    ignoreDefaultParameters: true

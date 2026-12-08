@@ -1,0 +1,15 @@
+#!/bin/sh
+# Blocks the commit when detekt finds issues.
+# Never installed automatically: run `./gradlew installGitHooks` by hand.
+
+if [ -z "$JAVA_HOME" ] && ! command -v java >/dev/null 2>&1; then
+    echo "pre-commit: no JDK found. Set JAVA_HOME (for example to Android Studio's jbr folder)" >&2
+    echo "            or add org.gradle.java.home to ~/.gradle/gradle.properties." >&2
+    exit 1
+fi
+
+echo "pre-commit: running detekt..."
+if ! ./gradlew detekt --quiet; then
+    echo "pre-commit: detekt failed. Fix the issues above (reports: app/build/reports/detekt)." >&2
+    exit 1
+fi

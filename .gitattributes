@@ -1,0 +1,7 @@
+* text=auto
+# Shell scripts and git hooks must keep LF endings, otherwise they fail on Unix and in Git Bash.
+gradlew text eol=lf
+*.sh text eol=lf
+scripts/git-hooks/* text eol=lf
+*.bat text eol=crlf
+*.jar binary

@@ -50,6 +50,12 @@ ui/      chat/ (contract, ViewModel, screen) with components/ and model/, theme/
   locale-aware `{day} {time}` text.
 - **Mappers live next to the model they produce**: `MessageEntity.toDomain()` in the entity file,
   `ChatItem.toUi(formatter)` and `Message.toUi()` in `ChatItemUi.kt`. No mapper classes.
+- **Scrolling to the newest message after a send** restarts the paging stream. When the list is scrolled far up, a
+  refresh after the insert is anchored around the viewport, so the new message is not loaded and `scrollToItem(0)`
+  would not reach it. A fresh generation starts at the head instead, and `ChatRoute` waits (up to 2 s) until the
+  head of the list is the sent message before scrolling. This relies on a new message having both the newest
+  timestamp and the highest id; if the device clock is moved back, the message is not the head and the scroll simply
+  happens after the timeout.
 - **Hilt** for dependency injection; no manual factories.
 - **Two users:** "Change sender" in the bottom sheet switches who sends the next message. The perspective is always
   "me" on the right.

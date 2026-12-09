@@ -5,3 +5,10 @@ gradlew text eol=lf
 scripts/git-hooks/* text eol=lf
 *.bat text eol=crlf
 *.jar binary
+
+# Binary files must never get line-ending conversion (a converted PDF is corrupted)
+*.pdf binary
+*.png binary
+*.webp binary
+*.ttf binary
+*.mp4 binary

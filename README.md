@@ -54,8 +54,9 @@ ui/      chat/ (contract, ViewModel, screen) with components/ and model/, theme/
   refresh after the insert is anchored around the viewport, so the new message is not loaded and `scrollToItem(0)`
   would not reach it. A fresh generation starts at the head instead, and a separate effect in `ChatRoute` scrolls to
   the sent message as soon as it is loaded (it does not block other actions). Scrolling to the top before the insert
-  was tried and does not work. The message is looked up by id among the newest loaded items, so no ordering between
-  ids and timestamps is assumed.
+  was tried and does not work. The message is looked up by id among the newest loaded items (about a hundred), so the usual
+  order, where a new message is the newest, is all that is needed; a message that sorts outside that window (a device
+  clock moved far back) is simply not scrolled to.
 - **Hilt** for dependency injection; no manual factories.
 - **Two users:** "Change sender" in the bottom sheet switches who sends the next message. The perspective is always
   "me" on the right.

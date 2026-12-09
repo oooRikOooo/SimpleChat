@@ -71,6 +71,7 @@ fun ChatRoute(viewModel: ChatViewModel = hiltViewModel()) {
         if (scrollTarget == NO_TARGET) return@LaunchedEffect
         val index = snapshotFlow { items.indexOfMessage(scrollTarget) }.first { it >= 0 }
         listState.scrollTo(index)
+        scrollTarget = NO_TARGET // done: a rotation or a restore must not scroll here again
     }
 
     ChatScreen(state = state, items = items, listState = listState, onEvent = viewModel::onEvent)

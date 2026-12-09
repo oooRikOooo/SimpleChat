@@ -84,10 +84,14 @@ The pre-commit hook runs detekt. It is never installed automatically; to enable 
 
 ## AI usage disclosure
 
-AI (Claude) is used in this project, as allowed by the exercise rules. The architecture and every technical decision
-are made by the author; the AI writes code from those decisions, and all of it is reviewed and can be defended by
-the author. AI was also used to draft the UI design from the provided screenshots and to research platform
-conventions (for example right-to-left behaviour).
+AI (Claude) is used in this project, as allowed by the exercise rules. It was used in these ways:
+
+- **Design.** A design artifact was first generated from the provided screenshots, and the UI was implemented from it.
+- **Architecture and decisions.** The author is responsible for the architecture and every technical decision.
+- **Code.** The AI only wrote the code, following those decisions; the author reviewed and validated all of it and
+  can defend it.
+- **Testing.** The AI ran the app on an emulator to check its own changes, and the author tested the final result.
+- **Research.** The AI was also used to look up platform conventions, for example right-to-left behaviour.
 
 ## Assumptions and limitations
 
@@ -97,6 +101,8 @@ conventions (for example right-to-left behaviour).
   conversation". Its dates are relative to the moment it is loaded, so the weekday names in the section headers
   depend on the day it is used; loading it twice adds it twice.
 - The section header shows only the weekday name, as specified, which is ambiguous for messages older than a week.
+- Within an hour only the section header carries a time, as specified, so the exact time of a single message in a
+  burst is not shown. The reference screenshots show no per-message time either, so the design was kept as is.
 - The debug "Add 10,000 messages" action inserts messages older than the oldest stored one.
 - The selected sender is kept in the ViewModel state only: it resets to "me" when the process restarts.
 - Section headers are formatted when a page is mapped and then cached with the paging stream. After a language
@@ -116,11 +122,11 @@ conventions (for example right-to-left behaviour).
 
 - Instrumented tests for Room and the screen. Today `RoomChatRepository` (the "older than the oldest" rule for debug
   messages, demo insertion) and the empty-state condition have no tests.
-- A jump-to-date feature built on Paging with a remote-style key.
+- A full date in the section header for messages older than a week, and a per-message time (for example revealed on
+  tap).
 - A real user model (`User(id, name, avatar)` and a sender id on the message) if more than two participants or
   accounts were needed.
 - Message status and read receipts.
 - A dark theme.
-- A TalkBack accessibility pass.
 - Screenshot tests for the bubbles and headers, including Arabic.
 - Localized time formats instead of the fixed `HH:mm`.

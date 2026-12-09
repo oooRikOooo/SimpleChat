@@ -130,6 +130,7 @@ AI (Claude) is used in this project, as allowed by the exercise rules:
 - A real user model (`User(id, name, avatar)` and a sender id on the message) if more than two participants or
   accounts were needed.
 - Message status and read receipts.
+- A short animation for newly sent and received messages, for example a fade and slide in on insert.
 - A dark theme.
 - Screenshot tests for the bubbles and headers, including Arabic.
 - Localized time formats instead of the fixed `HH:mm`.

@@ -54,7 +54,7 @@ fun ChatRoute(viewModel: ChatViewModel = hiltViewModel()) {
     val listState = rememberLazyListState()
     val context = LocalContext.current
 
-    var scrollTarget by remember { mutableLongStateOf(NO_TARGET) }
+    var scrollTarget by rememberSaveable { mutableLongStateOf(NO_TARGET) }
 
     LaunchedEffect(viewModel) {
         viewModel.actions.collect { action ->

@@ -7,15 +7,9 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,15 +19,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.text.TextDirectionHeuristicsCompat.FIRSTSTRONG_LTR
+import androidx.core.text.TextDirectionHeuristicsCompat.FIRSTSTRONG_RTL
 import com.andriipedosenko.simplechat.R
 import com.andriipedosenko.simplechat.ui.chat.model.MessageUi
 import com.andriipedosenko.simplechat.ui.theme.Ink
@@ -43,24 +34,20 @@ import kotlin.math.roundToInt
 
 private val BubbleRadius = 18.dp
 private val SquareCorner = 0.dp
-private const val TICK_ID = "tick"
+private val TextPadding = 14.dp
+private val TickWidth = 14.dp
+private val TickGap = 4.dp
 private const val MAX_WIDTH_FRACTION = 0.78f
 
-// Empty placeholder that keeps the last line of text clear of the tick drawn on top. The tick sits further from the
-// edge on the left (right-to-left text), where the rounded corner would otherwise crowd it, so it needs more room.
-private fun tickSpace(width: TextUnit) = mapOf(
-    TICK_ID to InlineTextContent(
-        Placeholder(width, height = 14.sp, placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom),
-    ) {},
-)
-
-private val TickSpaceRight = tickSpace(10.sp)
-private val TickSpaceLeft = tickSpace(14.sp)
+// The tick sits at the end of the text, in the bottom corner on that side. A corner that is rounded needs more room
+// than the square one (sent bubbles have a square bottom-right corner), so the tick is inset further from it.
+private val SquareCornerInset = 6.dp
+private val RoundedCornerInset = 10.dp
 
 /**
  * The side is physical, not directional: mine stays right and Sarah's left in RTL too, so the shape and
- * alignment use absolute corners. Text direction follows each message's content, and the tick sits at the end of
- * the text.
+ * alignment use absolute corners. Each message picks its own text direction from its first strong character, and the
+ * tick is pinned to the bottom corner at the end of that text; the text is padded so it never runs under the tick.
  */
 @Composable
 fun MessageBubble(message: MessageUi, modifier: Modifier = Modifier) {
@@ -71,9 +58,9 @@ fun MessageBubble(message: MessageUi, modifier: Modifier = Modifier) {
         bottomLeft = if (mine) BubbleRadius else SquareCorner,
         bottomRight = if (mine) SquareCorner else BubbleRadius,
     )
-    val layoutRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    // Each message picks its own text direction; until laid out, assume the layout direction.
-    var textRtl by remember(message.text) { mutableStateOf(layoutRtl) }
+    val textRtl = message.text.isRtl(fallback = LocalLayoutDirection.current == LayoutDirection.Rtl)
+    val tickInset = if (textRtl) RoundedCornerInset else SquareCornerInset
+    val endPadding = if (mine) tickInset + TickWidth + TickGap else TextPadding // the side the text ends on
     val description = stringResource(if (mine) R.string.message_sent else R.string.message_received, message.text)
     Box(
         modifier = modifier
@@ -87,19 +74,19 @@ fun MessageBubble(message: MessageUi, modifier: Modifier = Modifier) {
                 .background(if (mine) Pink else ReceivedBubble, shape),
         ) {
             Text(
-                text = buildAnnotatedString {
-                    append(message.text)
-                    if (mine) appendInlineContent(TICK_ID)
-                },
-                inlineContent = if (textRtl) TickSpaceLeft else TickSpaceRight,
+                text = message.text,
                 color = if (mine) Color.White else Ink,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
-                style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
-                onTextLayout = {
-                    textRtl = it.getParagraphDirection(message.text.lastIndex) == ResolvedTextDirection.Rtl
-                },
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                style = LocalTextStyle.current.copy(
+                    textDirection = if (textRtl) TextDirection.Rtl else TextDirection.Ltr,
+                ),
+                modifier = Modifier.absolutePadding(
+                    left = if (textRtl) endPadding else TextPadding,
+                    top = 10.dp,
+                    right = if (textRtl) TextPadding else endPadding,
+                    bottom = 10.dp,
+                ),
             )
             if (mine) {
                 Image(
@@ -107,11 +94,17 @@ fun MessageBubble(message: MessageUi, modifier: Modifier = Modifier) {
                     contentDescription = null,
                     modifier = Modifier
                         .align(if (textRtl) AbsoluteAlignment.BottomLeft else AbsoluteAlignment.BottomRight)
-                        .absolutePadding(left = if (textRtl) 10.dp else 6.dp, top = 4.dp, right = 6.dp, bottom = 4.dp),
+                        .absolutePadding(left = tickInset, right = tickInset, bottom = 4.dp),
                 )
             }
         }
     }
+}
+
+/** The platform's own first-strong-character rule (what [TextDirection.Content] uses); [fallback] if none. */
+private fun String.isRtl(fallback: Boolean): Boolean {
+    val heuristic = if (fallback) FIRSTSTRONG_RTL else FIRSTSTRONG_LTR
+    return heuristic.isRtl(this, 0, length)
 }
 
 /** Caps the width at a share of the available width, without the subcomposition BoxWithConstraints costs per row. */

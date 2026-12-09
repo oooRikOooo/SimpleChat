@@ -1,4 +1,4 @@
-package com.andriipedosenko.simplechat.data
+package com.andriipedosenko.simplechat.data.database
 
 import androidx.paging.PagingSource
 import androidx.room.Dao
@@ -13,5 +13,12 @@ interface MessageDao {
     fun pagingSource(): PagingSource<Int, MessageEntity>
 
     @Insert
-    suspend fun insert(message: MessageEntity)
+    suspend fun insert(message: MessageEntity): Long
+
+    /** Room runs a multi-row insert in a single transaction. */
+    @Insert
+    suspend fun insertAll(messages: List<MessageEntity>)
+
+    @Query("SELECT MIN(timestamp) FROM messages")
+    suspend fun oldestTimestamp(): Long?
 }

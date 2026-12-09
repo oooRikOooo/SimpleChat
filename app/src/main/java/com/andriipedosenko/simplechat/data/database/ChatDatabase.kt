@@ -1,4 +1,4 @@
-package com.andriipedosenko.simplechat.data
+package com.andriipedosenko.simplechat.data.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase

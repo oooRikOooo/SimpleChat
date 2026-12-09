@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a72b17f989a6e0165bec5028ab63129b",
+    "identityHash": "7da41b2cbf8b16e272b5d942cdef1bed",
     "entities": [
       {
         "tableName": "messages",
@@ -41,20 +41,21 @@
         },
         "indices": [
           {
-            "name": "index_messages_timestamp",
+            "name": "index_messages_timestamp_id",
             "unique": false,
             "columnNames": [
-              "timestamp"
+              "timestamp",
+              "id"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_timestamp` ON `${TABLE_NAME}` (`timestamp`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_timestamp_id` ON `${TABLE_NAME}` (`timestamp`, `id`)"
           }
         ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a72b17f989a6e0165bec5028ab63129b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7da41b2cbf8b16e272b5d942cdef1bed')"
     ]
   }
 }

@@ -2,8 +2,8 @@ package com.andriipedosenko.simplechat.di
 
 import android.content.Context
 import androidx.room.Room
-import com.andriipedosenko.simplechat.data.ChatDatabase
-import com.andriipedosenko.simplechat.data.MessageDao
+import com.andriipedosenko.simplechat.data.database.ChatDatabase
+import com.andriipedosenko.simplechat.data.database.MessageDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

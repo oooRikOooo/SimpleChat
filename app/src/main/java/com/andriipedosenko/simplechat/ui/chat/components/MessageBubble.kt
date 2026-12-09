@@ -3,6 +3,7 @@ package com.andriipedosenko.simplechat.ui.chat.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.andriipedosenko.simplechat.R
@@ -44,12 +46,16 @@ private val SquareCorner = 0.dp
 private const val TICK_ID = "tick"
 private const val MAX_WIDTH_FRACTION = 0.78f
 
-// Empty placeholder that keeps the last line of text clear of the tick drawn on top.
-private val TickSpace = mapOf(
+// Empty placeholder that keeps the last line of text clear of the tick drawn on top. The tick sits further from the
+// edge on the left (right-to-left text), where the rounded corner would otherwise crowd it, so it needs more room.
+private fun tickSpace(width: TextUnit) = mapOf(
     TICK_ID to InlineTextContent(
-        Placeholder(width = 10.sp, height = 14.sp, placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom),
+        Placeholder(width, height = 14.sp, placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom),
     ) {},
 )
+
+private val TickSpaceRight = tickSpace(10.sp)
+private val TickSpaceLeft = tickSpace(14.sp)
 
 /**
  * The side is physical, not directional: mine stays right and Sarah's left in RTL too, so the shape and
@@ -85,7 +91,7 @@ fun MessageBubble(message: MessageUi, modifier: Modifier = Modifier) {
                     append(message.text)
                     if (mine) appendInlineContent(TICK_ID)
                 },
-                inlineContent = TickSpace,
+                inlineContent = if (textRtl) TickSpaceLeft else TickSpaceRight,
                 color = if (mine) Color.White else Ink,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
@@ -101,7 +107,7 @@ fun MessageBubble(message: MessageUi, modifier: Modifier = Modifier) {
                     contentDescription = null,
                     modifier = Modifier
                         .align(if (textRtl) AbsoluteAlignment.BottomLeft else AbsoluteAlignment.BottomRight)
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                        .absolutePadding(left = if (textRtl) 10.dp else 6.dp, top = 4.dp, right = 6.dp, bottom = 4.dp),
                 )
             }
         }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.andriipedosenko.simplechat.common.runSuspendCatching
 import com.andriipedosenko.simplechat.data.repository.ChatRepository
 import com.andriipedosenko.simplechat.domain.model.Sender
 import com.andriipedosenko.simplechat.ui.chat.model.ChatItemUi
@@ -67,7 +68,7 @@ class ChatViewModel @Inject constructor(
         if (text.isEmpty()) return
         _state.update { it.copy(draft = "") }
         viewModelScope.launch {
-            runCatching { repository.send(text, current.sender) }
+            runSuspendCatching { repository.send(text, current.sender) }
                 .onSuccess { id ->
                     restartRequests.emit(Unit)
                     _actions.send(ChatAction.ScrollToLatest(id))

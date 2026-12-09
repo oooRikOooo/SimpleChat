@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,13 +41,11 @@ import com.andriipedosenko.simplechat.ui.chat.components.ScrollToLatestButton
 import com.andriipedosenko.simplechat.ui.chat.model.ChatItemUi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.time.Duration.Companion.milliseconds
 
 /** The list counts as scrolled away once more than a message plus its separator is out of sight. */
 private const val SCROLLED_AWAY_THRESHOLD = 2
 private const val NEAR_LATEST_THRESHOLD = 10
-private const val NEW_ITEM_TIMEOUT_MILLIS = 2_000L
+private const val NO_TARGET = -1L
 
 @Composable
 fun ChatRoute(viewModel: ChatViewModel = hiltViewModel()) {
@@ -55,20 +54,23 @@ fun ChatRoute(viewModel: ChatViewModel = hiltViewModel()) {
     val listState = rememberLazyListState()
     val context = LocalContext.current
 
-    LaunchedEffect(viewModel, items, listState) {
+    var scrollTarget by remember { mutableLongStateOf(NO_TARGET) }
+
+    LaunchedEffect(viewModel) {
         viewModel.actions.collect { action ->
             when (action) {
-                is ChatAction.ScrollToLatest -> {
-                    // A send restarts the paging stream at its head, which takes a moment: wait until the sent
-                    // message (or a newer one) is the head, with a timeout as a safety net, then scroll.
-                    withTimeoutOrNull(NEW_ITEM_TIMEOUT_MILLIS.milliseconds) {
-                        snapshotFlow { items.newestMessageId() }.first { it >= action.messageId }
-                    }
-                    listState.scrollToLatest()
-                }
+                is ChatAction.ScrollToLatest -> scrollTarget = action.messageId
                 ChatAction.SendFailed -> Toast.makeText(context, R.string.send_failed, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    // A send restarts the paging stream at its head, which takes a moment: scroll once the sent message (or a newer
+    // one) is the head. A separate effect, so a message that never shows up cannot block the actions above.
+    LaunchedEffect(scrollTarget) {
+        if (scrollTarget == NO_TARGET) return@LaunchedEffect
+        snapshotFlow { items.newestMessageId() }.first { it >= scrollTarget }
+        listState.scrollToLatest()
     }
 
     ChatScreen(state = state, items = items, listState = listState, onEvent = viewModel::onEvent)

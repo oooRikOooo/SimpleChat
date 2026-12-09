@@ -9,6 +9,8 @@ style:
   MagicNumber:
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
+    # Layout values (44.dp, 0.4f, ...) are written inline in composables, where the call explains them.
+    ignoreAnnotated: ['Composable', 'Preview']
 
 complexity:
   LongParameterList:

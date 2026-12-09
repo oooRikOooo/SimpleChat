@@ -1,34 +1,27 @@
 package com.andriipedosenko.simplechat.ui.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import com.andriipedosenko.simplechat.R
 
-// Set of Material typography styles to start with
+// One variable font file covers every weight; Arabic glyphs fall back to the system font.
+@OptIn(ExperimentalTextApi::class)
+val Mulish = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Bold, FontWeight.ExtraBold).map { weight ->
+        Font(R.font.mulish, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+    },
+)
+
+private val Defaults = Typography()
+
 val Typography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
+    bodyLarge = Defaults.bodyLarge.copy(fontFamily = Mulish),
+    bodyMedium = Defaults.bodyMedium.copy(fontFamily = Mulish),
+    bodySmall = Defaults.bodySmall.copy(fontFamily = Mulish),
+    titleMedium = Defaults.titleMedium.copy(fontFamily = Mulish),
+    labelSmall = Defaults.labelSmall.copy(fontFamily = Mulish),
 )

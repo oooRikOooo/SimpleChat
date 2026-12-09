@@ -1,0 +1,21 @@
+<resources>
+    <string name="contact_name">سارة</string>
+    <string name="back">رجوع</string>
+    <string name="more_options">خيارات أخرى</string>
+    <string name="sending_as_sarah">الإرسال بصفة سارة</string>
+    <string name="message_input">رسالة</string>
+    <string name="send">إرسال</string>
+    <string name="scroll_to_latest">الانتقال إلى آخر رسالة</string>
+    <string name="message_sent">مرسلة: %1$s</string>
+    <string name="message_received">مستلمة: %1$s</string>
+    <string name="change_sender">تغيير المرسل</string>
+    <string name="change_sender_to_sarah">الإرسال بصفة أنا. التبديل إلى سارة</string>
+    <string name="change_sender_to_me">الإرسال بصفة سارة. التبديل إلى أنا</string>
+    <string name="add_debug_messages">إضافة 10,000 رسالة</string>
+    <string name="add_debug_messages_hint">للتصحيح فقط، لاختبار التحميل التدريجي</string>
+    <string name="load_demo">تحميل محادثة تجريبية</string>
+    <string name="load_demo_hint">تضيف محادثة نموذجية لتجربة القائمة</string>
+    <string name="empty_title">لا توجد رسائل بعد</string>
+    <string name="empty_hint">ابدأ بتحية، أو افتح القائمة لتحميل محادثة تجريبية.</string>
+    <string name="send_failed">تعذّر إرسال الرسالة. حاول مرة أخرى.</string>
+</resources>

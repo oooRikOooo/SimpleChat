@@ -1,3 +1,22 @@
 <resources>
-    <string name="app_name">SimpleChat</string>
+    <string name="app_name" translatable="false">SimpleChat</string>
+    <string name="contact_name">Sarah</string>
+    <string name="back">Back</string>
+    <string name="more_options">More options</string>
+    <string name="sending_as_sarah">Sending as Sarah</string>
+    <string name="message_input">Message</string>
+    <string name="send">Send</string>
+    <string name="message_sent">Sent: %1$s</string>
+    <string name="message_received">Received: %1$s</string>
+    <string name="scroll_to_latest">Scroll to latest message</string>
+    <string name="change_sender">Change sender</string>
+    <string name="change_sender_to_sarah">Sending as Me. Switch to Sarah</string>
+    <string name="change_sender_to_me">Sending as Sarah. Switch to Me</string>
+    <string name="add_debug_messages">Add 10,000 messages</string>
+    <string name="add_debug_messages_hint">Debug only, to test paging</string>
+    <string name="load_demo">Load demo conversation</string>
+    <string name="load_demo_hint">Adds a sample chat to try the list</string>
+    <string name="empty_title">No messages yet</string>
+    <string name="empty_hint">Say hi, or open the menu to load a demo conversation.</string>
+    <string name="send_failed">Couldn\'t send the message. Try again.</string>
 </resources>

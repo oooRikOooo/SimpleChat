@@ -84,14 +84,17 @@ The pre-commit hook runs detekt. It is never installed automatically; to enable 
 
 ## AI usage disclosure
 
-AI (Claude) is used in this project, as allowed by the exercise rules. It was used in these ways:
+AI (Claude) is used in this project, as allowed by the exercise rules:
 
-- **Design.** A design artifact was first generated from the provided screenshots, and the UI was implemented from it.
+- **Design.** A design artifact was first generated from the provided screenshots, and the UI was implemented from
+  it.
 - **Architecture and decisions.** The author is responsible for the architecture and every technical decision.
-- **Code.** The AI only wrote the code, following those decisions; the author reviewed and validated all of it and
-  can defend it.
+- **Code.** The AI only wrote the code, following those decisions; the author reviewed and validated all of it.
+- **Documentation.** The author decided what the README and the accompanying PDF say; the AI drafted and formatted
+  the text, and the author reviewed it.
 - **Testing.** The AI ran the app on an emulator to check its own changes, and the author tested the final result.
-- **Research.** The AI was also used to look up platform conventions, for example right-to-left behaviour.
+- **Research.** The author compared by hand how Telegram and WhatsApp behave when switched to Arabic to decide the
+  right-to-left behaviour; the AI also looked up platform conventions for right-to-left layouts.
 
 ## Assumptions and limitations
 

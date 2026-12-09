@@ -3,16 +3,14 @@
 A two-person chat screen for Android, built as a take-home exercise. Messages are stored locally, there is no
 network and no login: one activity between two fixed users (you and Sarah).
 
-> Work in progress. The commit history shows how the app is built step by step.
-
-## Features (planned)
+## Features
 
 - Message list with the newest message at the bottom and a text entry box with a send button.
 - Sent and received messages in aligned bubbles, with a small gap between quick consecutive messages from the same
   sender (less than 20 seconds apart).
 - Section headers (`{day} {time}`, for example "Thursday 11:59") when the previous message is more than an hour older
   or there is none.
-- "Change sender" option in the top bar menu to write as the other user.
+- "Change sender" option in a bottom sheet (opened from the three dots in the top bar) to write as the other user.
 - Persistent storage with Room and Paging 3: the UI observes the database and always shows the latest data, even
   with thousands of messages.
 - Scroll-to-latest button, right-to-left (Arabic) layout support.
@@ -27,26 +25,38 @@ Kotlin, Jetpack Compose (Material 3), Hilt, Room, Paging 3, Kotlin Flow, detekt.
 Single module, MVVM with a unidirectional data flow:
 
 ```
-data/    Room entity, DAO (PagingSource), database, repository
-domain/  Sender, message and chat item models, pure separator/grouping rules
+data/    database/ (Room entity, DAO, database), repository/, demo/ (sample and debug messages)
+domain/  model/ (Sender, Message, chat items), rules/ (pure separator and grouping rules)
 di/      Hilt modules
-ui/      ViewModel, chat screen and its composables, theme
+ui/      chat/ (contract, ViewModel, screen) with components/ and model/, theme/
 ```
 
 - **Room is the single source of truth.** The UI never keeps its own message list; it observes the database through
   Paging 3, so every insert shows up automatically.
 - **Pagination from the start**, because the database may hold thousands of messages. The DAO returns a
   `PagingSource` ordered newest first, shown in a reversed `LazyColumn` so the latest message is at the bottom.
-- **Rules live in the domain layer** as pure functions with an injected clock and time zone (20-second spacing rule,
-  1-hour section rule, `{day} {time}` formatting), so they are covered by plain unit tests. The ViewModel only wires
-  the repository to these rules (`PagingData.insertSeparators`).
+- **Rules live in the domain layer** as pure functions (20-second spacing rule, 1-hour section rule), so they are
+  covered by plain unit tests. The ViewModel only wires the repository to the UI model; the paging transform that
+  applies the rules (`PagingData<Message>.toChatItemsUi`, built on `insertSeparators`) lives next to the UI model.
+- **One contract per screen** (`ChatContract.kt`): `ChatState` is the whole screen state, `ChatEvent` is everything
+  the UI can tell the ViewModel, `ChatAction` is a one-off effect the ViewModel asks the UI to perform (for example
+  scrolling to the newest message after a send).
+- **A single input method**: the ViewModel exposes `onEvent(event)` handled by one `when`, plus `state`, `actions`
+  and the paging flow `messages`. The UI is a stateful `ChatRoute` and a stateless `ChatScreen(state, items,
+  listState, onEvent)` that previews can call with fake data. `ChatRoute` also performs the one-off actions, such as
+  scrolling to the newest message once the new row has reached the list.
+- **Domain model and UI model are separate.** The domain decides what goes between messages (gap size, section break
+  with an `Instant`) and knows nothing about strings; the UI model (`ChatItemUi`) owns presentation, including the
+  locale-aware `{day} {time}` text.
+- **Mappers live next to the model they produce**: `MessageEntity.toDomain()` in the entity file,
+  `ChatItem.toUi(formatter)` and `Message.toUi()` in `ChatItemUi.kt`. No mapper classes.
 - **Hilt** for dependency injection; no manual factories.
-- **Two users:** "Change sender" in the top bar menu switches who sends the next message. The perspective is always
+- **Two users:** "Change sender" in the bottom sheet switches who sends the next message. The perspective is always
   "me" on the right.
 - **Message status** (the read receipts visible in the reference screenshot) is not part of the requirements, so
   sent bubbles show a single neutral double tick.
 - **RTL:** layouts use start/end. Message sides do not mirror (sent stays on the right, like in common messengers);
-  the rest of the screen does. Direction icons use their auto-mirrored variants, message ticks are not mirrored.
+  the rest of the screen does. Arabic is supported because a large part of the audience speaks it. Direction icons use their auto-mirrored variants, message ticks are not mirrored.
 
 ## Build and run
 
@@ -75,4 +85,36 @@ conventions (for example right-to-left behaviour).
 
 ## Assumptions and limitations
 
-To be filled in as the implementation progresses.
+- The bubble side is tied to the sender (me on the right, Sarah on the left), not to the layout direction, so it does
+  not mirror in Arabic.
+- The chat starts empty. The demo conversation is optional: open the three dots menu and choose "Load demo
+  conversation". Its dates are relative to the moment it is loaded, so the weekday names in the section headers
+  depend on the day it is used; loading it twice adds it twice.
+- The section header shows only the weekday name, as specified, which is ambiguous for messages older than a week.
+- The debug "Add 10,000 messages" action inserts messages older than the oldest stored one.
+- The selected sender is kept in the ViewModel state only: it resets to "me" when the process restarts.
+- Section headers are formatted when a page is mapped and then cached with the paging stream. After a language
+  change they keep the old language until the next database write, and the time zone is only read at process start.
+- The draft text round-trips through the ViewModel state (a pattern that can be sensitive with some keyboards),
+  which is kept to follow the one-state contract.
+- The two participants are a fixed `Sender` enum (`ME`, `OTHER`), not a user model. A `User(id, name, avatar)` with a
+  `senderId` on the message looks more flexible, but for two fixed participants without network or login it is an
+  extra layer: it needs a users table or constants, and "me" still has to be a special id. The name and avatar of the
+  other person live in the UI resources only.
+- The contact avatar is a small (74 px) crop taken from the exercise screenshot; it is blurry when enlarged and
+  would be replaced by a proper asset in a real app.
+- No message status or read receipts, and no unread counter on the scroll-to-latest button.
+- Light theme only.
+
+## What I would do with more time
+
+- Instrumented tests for Room and the screen. Today `RoomChatRepository` (the "older than the oldest" rule for debug
+  messages, demo insertion) and the empty-state condition have no tests.
+- A jump-to-date feature built on Paging with a remote-style key.
+- A real user model (`User(id, name, avatar)` and a sender id on the message) if more than two participants or
+  accounts were needed.
+- Message status and read receipts.
+- A dark theme.
+- A TalkBack accessibility pass.
+- Screenshot tests for the bubbles and headers, including Arabic.
+- Localized time formats instead of the fixed `HH:mm`.

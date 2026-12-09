@@ -52,10 +52,10 @@ ui/      chat/ (contract, ViewModel, screen) with components/ and model/, theme/
   `ChatItem.toUi(formatter)` and `Message.toUi()` in `ChatItemUi.kt`. No mapper classes.
 - **Scrolling to the newest message after a send** restarts the paging stream. When the list is scrolled far up, a
   refresh after the insert is anchored around the viewport, so the new message is not loaded and `scrollToItem(0)`
-  would not reach it. A fresh generation starts at the head instead, and a separate effect in `ChatRoute` scrolls as
-  soon as the head of the list is the sent message (it does not block other actions). Scrolling to the top before the
-  insert was tried and does not work. This relies on a new message having both the newest timestamp and the highest
-  id.
+  would not reach it. A fresh generation starts at the head instead, and a separate effect in `ChatRoute` scrolls to
+  the sent message as soon as it is loaded (it does not block other actions). Scrolling to the top before the insert
+  was tried and does not work. The message is looked up by id among the newest loaded items, so no ordering between
+  ids and timestamps is assumed.
 - **Hilt** for dependency injection; no manual factories.
 - **Two users:** "Change sender" in the bottom sheet switches who sends the next message. The perspective is always
   "me" on the right.
@@ -110,8 +110,6 @@ AI (Claude) is used in this project, as allowed by the exercise rules:
 - The selected sender is kept in the ViewModel state only: it resets to "me" when the process restarts.
 - Section headers are formatted when a page is mapped and then cached with the paging stream. After a language
   change they keep the old language until the next database write, and the time zone is only read at process start.
-- If the device clock is moved back, a sent message is not the head of the list, so the scroll after a send does not
-  happen.
 - The draft text round-trips through the ViewModel state (a pattern that can be sensitive with some keyboards),
   which is kept to follow the one-state contract.
 - The two participants are a fixed `Sender` enum (`ME`, `OTHER`), not a user model. A `User(id, name, avatar)` with a

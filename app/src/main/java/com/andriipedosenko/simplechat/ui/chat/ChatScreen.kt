@@ -65,24 +65,24 @@ fun ChatRoute(viewModel: ChatViewModel = hiltViewModel()) {
         }
     }
 
-    // A send restarts the paging stream at its head, which takes a moment: scroll once the sent message (or a newer
-    // one) is the head. A separate effect, so a message that never shows up cannot block the actions above.
+    // A send restarts the paging stream at its head, which takes a moment: scroll to the sent message once it is
+    // loaded. A separate effect, so a message that never shows up cannot block the actions above.
     LaunchedEffect(scrollTarget) {
         if (scrollTarget == NO_TARGET) return@LaunchedEffect
-        snapshotFlow { items.newestMessageId() }.first { it >= scrollTarget }
-        listState.scrollToLatest()
+        val index = snapshotFlow { items.indexOfMessage(scrollTarget) }.first { it >= 0 }
+        listState.scrollTo(index)
     }
 
     ChatScreen(state = state, items = items, listState = listState, onEvent = viewModel::onEvent)
 }
 
-/** Reads the snapshot because peek(0) throws while the list is still empty; -1 means nothing is loaded yet. */
-private fun LazyPagingItems<ChatItemUi>.newestMessageId(): Long =
-    (itemSnapshotList.firstOrNull() as? ChatItemUi.Bubble)?.message?.id ?: -1L
+/** The position of a message among the loaded items, or -1 while it is not loaded. */
+private fun LazyPagingItems<ChatItemUi>.indexOfMessage(id: Long): Int =
+    itemSnapshotList.indexOfFirst { it is ChatItemUi.Bubble && it.message.id == id }
 
-/** Index 0 is the newest message. Animating across many items would crawl, so only a short way is animated. */
-private suspend fun LazyListState.scrollToLatest() {
-    if (firstVisibleItemIndex > NEAR_LATEST_THRESHOLD) scrollToItem(0) else animateScrollToItem(0)
+/** Animating across many items would crawl, so only a short way is animated. Index 0 is the newest message. */
+private suspend fun LazyListState.scrollTo(index: Int) {
+    if (firstVisibleItemIndex > NEAR_LATEST_THRESHOLD) scrollToItem(index) else animateScrollToItem(index)
 }
 
 @Composable
@@ -113,7 +113,7 @@ fun ChatScreen(
             }
             ScrollToLatestButton(
                 visible = scrolledAway,
-                onClick = { scope.launch { listState.scrollToLatest() } },
+                onClick = { scope.launch { listState.scrollTo(0) } },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(horizontal = 16.dp)
